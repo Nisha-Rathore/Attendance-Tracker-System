@@ -5,10 +5,14 @@ export default {
     extend: {
       colors: {
         brand: {
-          50: "#eff6ff",
-          100: "#dbeafe",
-          600: "#2563eb",
-          700: "#1d4ed8"
+          50: "#ecfeff",
+          100: "#cffafe",
+          200: "#a5f3fc",
+          300: "#67e8f9",
+          400: "#22d3ee",
+          500: "#06b6d4",
+          600: "#0ea5e9",
+          700: "#2563eb"
         }
       }
     }

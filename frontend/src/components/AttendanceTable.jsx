@@ -129,7 +129,7 @@ const AttendanceTable = ({ records = [] }) => {
                   initial="hidden"
                   animate="show"
                   transition={{ delay: idx * 0.03 }}
-                  className="border-b transition hover:bg-slate-50"
+                  className="border-b transition hover:bg-cyan-50/40"
                 >
                   <td className="py-3 font-medium">
                     {inDate?.toLocaleDateString() || "-"}

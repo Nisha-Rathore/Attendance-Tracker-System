@@ -33,7 +33,7 @@ const Login = () => {
       <motion.section
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        className="hidden rounded-3xl border border-white/60 bg-gradient-to-br from-brand-700 to-cyan-500 p-10 text-white shadow-xl lg:block"
+        className="hidden rounded-2xl border border-white/60 bg-gradient-to-br from-cyan-500 to-blue-700 p-10 text-white shadow-xl lg:block"
       >
         <h1 className="text-4xl font-black leading-tight">Track time with clarity and speed.</h1>
         <p className="mt-4 max-w-md text-sm text-blue-100">

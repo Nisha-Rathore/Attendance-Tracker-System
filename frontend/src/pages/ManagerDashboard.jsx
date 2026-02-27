@@ -82,7 +82,7 @@ const ManagerDashboard = () => {
               onClick={() => setFilter(value)}
               className={`rounded-xl px-3 py-2 text-sm font-semibold transition ${
                 filter === value
-                  ? "bg-gradient-to-r from-brand-600 to-cyan-500 text-white shadow"
+                  ? "bg-gradient-to-r from-cyan-500 to-blue-700 text-white shadow"
                   : "border border-slate-300 bg-white text-slate-700"
               }`}
             >
@@ -200,7 +200,7 @@ const ManagerDashboard = () => {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.03 }}
-                  className="border-b hover:bg-slate-50"
+                  className="border-b transition hover:bg-cyan-50/40"
                 >
                   <td className="py-3 font-medium whitespace-nowrap">
                     {emp.name}
@@ -354,8 +354,8 @@ const ManagerDashboard = () => {
 </div>
 
 {/* ================= TABLE VIEW ================= */}
-<div className="hidden sm:block overflow-x-auto">
-  <table className="w-full min-w-[900px] text-sm">
+        <div className="hidden sm:block overflow-x-auto">
+          <table className="w-full min-w-[900px] text-sm">
     <thead className="sticky top-0 bg-white">
       <tr className="border-b text-left text-slate-600">
         <th className="py-3">Employee</th>
@@ -382,7 +382,7 @@ const ManagerDashboard = () => {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: idx * 0.02 }}
-          className="border-b hover:bg-slate-50"
+          className="border-b transition hover:bg-cyan-50/40"
         >
           <td className="py-3">
             <p className="font-medium whitespace-nowrap">
