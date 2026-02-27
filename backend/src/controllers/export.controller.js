@@ -20,11 +20,35 @@ export const exportCsv = async (req, res) => {
     status: r.status,
     inLat: r.locationIn?.latitude,
     inLng: r.locationIn?.longitude,
+    inIp: r.locationIn?.ip,
+    inOffice: r.locationIn?.officeName,
+    inAddress: r.locationIn?.officeAddress,
     outLat: r.locationOut?.latitude,
-    outLng: r.locationOut?.longitude
+    outLng: r.locationOut?.longitude,
+    outIp: r.locationOut?.ip,
+    outOffice: r.locationOut?.officeName,
+    outAddress: r.locationOut?.officeAddress
   }));
 
-  const parser = new Parser({ fields: ["employee", "email", "clockIn", "clockOut", "status", "inLat", "inLng", "outLat", "outLng"] });
+  const parser = new Parser({
+    fields: [
+      "employee",
+      "email",
+      "clockIn",
+      "clockOut",
+      "status",
+      "inLat",
+      "inLng",
+      "inIp",
+      "inOffice",
+      "inAddress",
+      "outLat",
+      "outLng",
+      "outIp",
+      "outOffice",
+      "outAddress"
+    ]
+  });
   const csv = parser.parse(rows);
 
   res.setHeader("Content-Type", "text/csv");

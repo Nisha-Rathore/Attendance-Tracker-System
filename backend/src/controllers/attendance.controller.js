@@ -1,6 +1,8 @@
 import Attendance from "../models/Attendance.js";
 import { getIO } from "../config/socket.js";
 
+const OFFICE_IP = process.env.OFFICE_IP || "";
+
 const startOfDay = (date = new Date()) => {
   const d = new Date(date);
   d.setHours(0, 0, 0, 0);
@@ -13,6 +15,20 @@ const endOfDay = (date = new Date()) => {
   return d;
 };
 
+const getRequestIp = (req) => {
+  const forwarded = req.headers["x-forwarded-for"];
+  const forwardedIp = Array.isArray(forwarded) ? forwarded[0] : forwarded?.split(",")[0];
+  return (forwardedIp || req.ip || req.socket?.remoteAddress || "").trim();
+};
+
+const buildLocationPayload = (req, location = {}) => ({
+  latitude: location.latitude ?? null,
+  longitude: location.longitude ?? null,
+  ip: location.ip || OFFICE_IP || getRequestIp(req),
+  officeName: location.officeName || null,
+  officeAddress: location.officeAddress || null
+});
+
 export const getAttendanceSummary = async (req, res) => {
   const userId = req.user._id;
   const latest = await Attendance.findOne({ user: userId }).sort({ clockIn: -1 });
@@ -20,7 +36,8 @@ export const getAttendanceSummary = async (req, res) => {
 
   res.json({
     status: open ? "present" : "absent",
-    lastAttendance: latest
+    lastAttendance: latest,
+    currentLocation: open?.locationIn || latest?.locationIn || null
   });
 };
 
@@ -42,7 +59,7 @@ export const clockIn = async (req, res) => {
     user: userId,
     clockIn: new Date(),
     status: "present",
-    locationIn: location || {}
+    locationIn: buildLocationPayload(req, location)
   });
 
   getIO()?.emit("attendanceUpdate", { userId: String(userId), action: "clockin" });
@@ -63,7 +80,7 @@ export const clockOut = async (req, res) => {
   }
 
   openAttendance.clockOut = new Date();
-  openAttendance.locationOut = location || {};
+  openAttendance.locationOut = buildLocationPayload(req, location);
   openAttendance.status = "absent";
   await openAttendance.save();
 

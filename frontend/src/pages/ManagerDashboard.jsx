@@ -6,16 +6,28 @@ import Layout from "../components/Layout";
 
 const ManagerDashboard = () => {
   const [filter, setFilter] = useState("all");
+  const [requestFilter, setRequestFilter] = useState("all");
   const [items, setItems] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [actionLoadingId, setActionLoadingId] = useState("");
 
   const fetchDashboard = async () => {
     const { data } = await api.get(`/manager/dashboard?filter=${filter}`);
     setItems(data.employees);
   };
 
+  const fetchRequests = async () => {
+    const { data } = await api.get(`/manager/requests?status=${requestFilter}`);
+    setRequests(data.requests || []);
+  };
+
   useEffect(() => {
     fetchDashboard();
   }, [filter]);
+
+  useEffect(() => {
+    fetchRequests();
+  }, [requestFilter]);
 
   useEffect(() => {
     const socket = io(import.meta.env.VITE_API_URL, { transports: ["websocket"] });
@@ -30,6 +42,14 @@ const ManagerDashboard = () => {
     present: items.filter((i) => i.status === "present").length,
     absent: items.filter((i) => i.status === "absent").length
   }), [items]);
+
+  const formatLocation = (location) => {
+    if (!location) return "-";
+    if (location.latitude != null && location.longitude != null) {
+      return `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`;
+    }
+    return location.officeName || location.officeAddress || "-";
+  };
 
   return (
     <Layout>
@@ -67,7 +87,7 @@ const ManagerDashboard = () => {
         </div>
 
         <div className="card overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="min-w-[860px] w-full text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-left text-slate-600">
                 <th className="py-3">Employee</th>
@@ -75,6 +95,7 @@ const ManagerDashboard = () => {
                 <th className="py-3">Status</th>
                 <th className="py-3">Clock In</th>
                 <th className="py-3">Clock Out</th>
+                <th className="py-3">Location</th>
               </tr>
             </thead>
             <tbody>
@@ -86,13 +107,97 @@ const ManagerDashboard = () => {
                   transition={{ delay: idx * 0.03 }}
                   className="border-b border-slate-100 transition hover:bg-slate-50/70"
                 >
-                  <td className="py-3 font-medium text-slate-800">{emp.name}</td>
-                  <td className="py-3 text-slate-600">{emp.email}</td>
+                  <td className="py-3 font-medium text-slate-800 whitespace-nowrap">{emp.name}</td>
+                  <td className="py-3 text-slate-600 break-words">{emp.email}</td>
                   <td className="py-3">
                     <span className={`badge capitalize ${emp.status === "present" ? "badge-success" : "badge-muted"}`}>{emp.status}</span>
                   </td>
-                  <td className="py-3">{emp.today?.clockIn ? new Date(emp.today.clockIn).toLocaleTimeString() : "-"}</td>
-                  <td className="py-3">{emp.today?.clockOut ? new Date(emp.today.clockOut).toLocaleTimeString() : "-"}</td>
+                  <td className="py-3 whitespace-nowrap">
+                    {emp.today?.clockIn
+                      ? new Date(emp.today.clockIn).toLocaleTimeString()
+                      : emp.latest?.clockIn
+                      ? new Date(emp.latest.clockIn).toLocaleTimeString()
+                      : "-"}
+                  </td>
+                  <td className="py-3 whitespace-nowrap">
+                    {emp.today?.clockOut
+                      ? new Date(emp.today.clockOut).toLocaleTimeString()
+                      : emp.latest?.clockOut
+                      ? new Date(emp.latest.clockOut).toLocaleTimeString()
+                      : "-"}
+                  </td>
+                  <td className="max-w-[320px] py-3 break-words">{formatLocation(emp.today?.locationIn || emp.latest?.locationIn)}</td>
+                </motion.tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="card overflow-x-auto">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-lg font-bold text-slate-900">Time-Off / Remote Requests</h3>
+              <p className="mt-1 text-sm text-slate-500">Review employee leave and remote work requests.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[
+                ["pending", "Pending"],
+                ["approved", "Approved"],
+                ["rejected", "Rejected"],
+                ["all", "All"]
+              ].map(([value, label]) => (
+                <button
+                  key={value}
+                  className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+                    requestFilter === value
+                      ? "bg-slate-800 text-white"
+                      : "border border-slate-300 bg-white text-slate-700"
+                  }`}
+                  onClick={() => setRequestFilter(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <table className="min-w-[900px] w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-left text-slate-600">
+                <th className="py-3">Employee</th>
+                <th className="py-3">Type</th>
+                <th className="py-3">From</th>
+                <th className="py-3">To</th>
+                <th className="py-3">Reason</th>
+                <th className="py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {requests.length === 0 && (
+                <tr>
+                  <td colSpan="6" className="py-4 text-slate-500">No requests found.</td>
+                </tr>
+              )}
+              {requests.map((req, idx) => (
+                <motion.tr
+                  key={req._id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.02 }}
+                  className="border-b border-slate-100"
+                >
+                  <td className="py-3">
+                    <p className="font-medium text-slate-800 whitespace-nowrap">{req.user?.name || "-"}</p>
+                    <p className="text-xs text-slate-500 break-words">{req.user?.email || "-"}</p>
+                  </td>
+                  <td className="py-3 whitespace-nowrap">{req.type === "remote" ? "Remote Work" : "Leave"}</td>
+                  <td className="py-3 whitespace-nowrap">{new Date(req.dateFrom).toLocaleDateString()}</td>
+                  <td className="py-3 whitespace-nowrap">{new Date(req.dateTo).toLocaleDateString()}</td>
+                  <td className="max-w-[320px] py-3 break-words">{req.reason}</td>
+                  <td className="py-3">
+                    <span className={`badge capitalize ${req.status === "approved" ? "badge-success" : req.status === "rejected" ? "badge-muted" : ""}`}>
+                      {req.status}
+                    </span>
+                  </td>
                 </motion.tr>
               ))}
             </tbody>

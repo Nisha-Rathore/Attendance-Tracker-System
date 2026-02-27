@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import Attendance from "../models/Attendance.js";
+import WorkRequest from "../models/WorkRequest.js";
 
 const start = () => {
   const d = new Date();
@@ -17,7 +18,9 @@ export const getDashboard = async (req, res) => {
   const filter = req.query.filter || "all";
 
   const employees = await User.find({ role: "employee" }).select("name email");
+  const employeeIds = employees.map((emp) => emp._id);
   const todayRecords = await Attendance.find({ clockIn: { $gte: start(), $lte: end() } }).sort({ clockIn: -1 });
+  const latestRecords = await Attendance.find({ user: { $in: employeeIds } }).sort({ clockIn: -1 });
 
   const latestByUser = new Map();
   for (const record of todayRecords) {
@@ -27,8 +30,17 @@ export const getDashboard = async (req, res) => {
     }
   }
 
+  const overallLatestByUser = new Map();
+  for (const record of latestRecords) {
+    const key = String(record.user);
+    if (!overallLatestByUser.has(key)) {
+      overallLatestByUser.set(key, record);
+    }
+  }
+
   let rows = employees.map((emp) => {
     const today = latestByUser.get(String(emp._id));
+    const latest = overallLatestByUser.get(String(emp._id));
     const status = today && !today.clockOut ? "present" : "absent";
 
     return {
@@ -36,7 +48,8 @@ export const getDashboard = async (req, res) => {
       name: emp.name,
       email: emp.email,
       status,
-      today: today || null
+      today: today || null,
+      latest: latest || null
     };
   });
 
@@ -45,4 +58,36 @@ export const getDashboard = async (req, res) => {
   if (filter === "today") rows = rows.filter((r) => Boolean(r.today));
 
   res.json({ employees: rows });
+};
+
+export const getRequests = async (req, res) => {
+  const status = req.query.status || "all";
+  const query = ["pending", "approved", "rejected"].includes(status) ? { status } : {};
+
+  const requests = await WorkRequest.find(query)
+    .populate("user", "name email")
+    .sort({ createdAt: -1 })
+    .limit(200);
+
+  res.json({ requests });
+};
+
+export const updateRequestStatus = async (req, res) => {
+  const { requestId } = req.params;
+  const { status } = req.body;
+
+  if (!["approved", "rejected"].includes(status)) {
+    return res.status(400).json({ message: "Status must be approved or rejected" });
+  }
+
+  const request = await WorkRequest.findById(requestId);
+  if (!request) {
+    return res.status(404).json({ message: "Request not found" });
+  }
+
+  request.status = status;
+  await request.save();
+
+  const populated = await WorkRequest.findById(request._id).populate("user", "name email");
+  res.json({ message: `Request ${status}`, request: populated });
 };

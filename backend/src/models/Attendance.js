@@ -8,11 +8,17 @@ const attendanceSchema = new mongoose.Schema(
     status: { type: String, enum: ["present", "absent"], default: "present" },
     locationIn: {
       latitude: Number,
-      longitude: Number
+      longitude: Number,
+      ip: String,
+      officeName: String,
+      officeAddress: String
     },
     locationOut: {
       latitude: Number,
-      longitude: Number
+      longitude: Number,
+      ip: String,
+      officeName: String,
+      officeAddress: String
     }
   },
   { timestamps: true }

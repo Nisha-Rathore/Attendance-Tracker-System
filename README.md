@@ -41,7 +41,11 @@ Users can register as `employee` or `manager`.
 - `POST /api/attendance/clockin`
 - `POST /api/attendance/clockout`
 - `GET /api/attendance/history`
+- `GET /api/requests/my`
+- `POST /api/requests`
 - `GET /api/manager/dashboard`
+- `GET /api/manager/requests`
+- `PATCH /api/manager/requests/:requestId`
 - `GET /api/export/csv`
 - `GET /api/export/pdf`
 
