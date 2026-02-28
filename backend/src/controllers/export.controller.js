@@ -3,8 +3,11 @@ import PDFDocument from "pdfkit";
 import Attendance from "../models/Attendance.js";
 
 const resolveQuery = (req) => {
-  if (req.user.role === "manager" && req.query.userId) {
-    return { user: req.query.userId };
+  if (req.user.role === "manager") {
+    if (req.query.userId) {
+      return { user: req.query.userId };
+    }
+    return {};
   }
   return { user: req.user._id };
 };

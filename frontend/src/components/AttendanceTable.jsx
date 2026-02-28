@@ -6,6 +6,8 @@ const rowVariants = {
 };
 
 const AttendanceTable = ({ records = [] }) => {
+  const showEmployee = records.some((item) => item.user?.name || item.user?.email);
+
   const formatLocation = (location) => {
     if (!location) return "-";
     if (location.latitude != null && location.longitude != null) {
@@ -42,6 +44,12 @@ const AttendanceTable = ({ records = [] }) => {
               transition={{ delay: idx * 0.05 }}
               className="rounded-xl border bg-slate-50 p-4 space-y-2"
             >
+              {showEmployee && (
+                <div>
+                  <p className="font-semibold text-slate-800">{item.user?.name || "-"}</p>
+                  <p className="text-xs text-slate-500">{item.user?.email || "-"}</p>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-xs text-slate-500">Date</span>
                 <span className="font-medium">
@@ -88,6 +96,7 @@ const AttendanceTable = ({ records = [] }) => {
         <table className="w-full min-w-[720px] text-sm">
           <thead className="sticky top-0 bg-white">
             <tr className="border-b text-left text-slate-600">
+              {showEmployee && <th className="py-3">Employee</th>}
               <th className="py-3">Date</th>
               <th className="py-3">Clock In</th>
               <th className="py-3">Clock Out</th>
@@ -100,7 +109,7 @@ const AttendanceTable = ({ records = [] }) => {
           <tbody>
             {records.length === 0 && (
               <tr>
-                <td colSpan="6" className="py-6 text-slate-500">
+                <td colSpan={showEmployee ? 7 : 6} className="py-6 text-slate-500">
                   No attendance records found.
                 </td>
               </tr>
@@ -131,6 +140,12 @@ const AttendanceTable = ({ records = [] }) => {
                   transition={{ delay: idx * 0.03 }}
                   className="border-b transition hover:bg-cyan-50/40"
                 >
+                  {showEmployee && (
+                    <td className="py-3">
+                      <p className="font-medium text-slate-800">{item.user?.name || "-"}</p>
+                      <p className="text-xs text-slate-500">{item.user?.email || "-"}</p>
+                    </td>
+                  )}
                   <td className="py-3 font-medium">
                     {inDate?.toLocaleDateString() || "-"}
                   </td>

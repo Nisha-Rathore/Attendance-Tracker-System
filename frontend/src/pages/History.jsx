@@ -3,18 +3,22 @@ import { motion } from "framer-motion";
 import api from "../api/axios";
 import Layout from "../components/Layout";
 import AttendanceTable from "../components/AttendanceTable";
+import { useAuth } from "../context/AuthContext";
 
 const History = () => {
+  const { user } = useAuth();
   const [records, setRecords] = useState([]);
 
   const fetchHistory = async () => {
-    const { data } = await api.get("/attendance/history");
+    const endpoint = user?.role === "manager" ? "/manager/history?limit=365" : "/attendance/history";
+    const { data } = await api.get(endpoint);
     setRecords(data.records);
   };
 
   useEffect(() => {
+    if (!user) return;
     fetchHistory();
-  }, []);
+  }, [user]);
 
   const exportFile = async (type) => {
     const response = await api.get(`/export/${type}`, { responseType: "blob" });

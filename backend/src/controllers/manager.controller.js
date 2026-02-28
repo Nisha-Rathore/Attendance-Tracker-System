@@ -91,3 +91,15 @@ export const updateRequestStatus = async (req, res) => {
   const populated = await WorkRequest.findById(request._id).populate("user", "name email");
   res.json({ message: `Request ${status}`, request: populated });
 };
+
+export const getAttendanceHistory = async (req, res) => {
+  const limit = Math.min(Number(req.query.limit || 100), 500);
+  const query = req.query.userId ? { user: req.query.userId } : {};
+
+  const records = await Attendance.find(query)
+    .populate("user", "name email")
+    .sort({ clockIn: -1 })
+    .limit(limit);
+
+  res.json({ records });
+};
